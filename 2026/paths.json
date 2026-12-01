@@ -1,6 +1,6 @@
 [
     {
-        "lang": "clang",
+        "lang": "clike",
         "langName": "C",
         "extension": "c"
     }
