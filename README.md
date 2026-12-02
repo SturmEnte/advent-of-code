@@ -6,16 +6,7 @@ My solutions for the challanges of the [Advent of Code](https://adventofcode.com
 Please don't just run them for the solutions. I made these public, so you can see **one** way of getting the solution.
 Other solutions and help can be found in [the official subreddit](https://www.reddit.com/r/adventofcode/).
 
-## Languages
-
-### C
-Build and run command for C (while being in the folder of the year and day) with gcc:
-``gcc part?.c ../../common/file_utils.c -o ../../solution.out && ../../solution.out input.txt``
-
-### Haskell
-``ghc partX.hs -o solution.out && ./solution.out input.txt``
-
-## Progess
+## Progress
 
 | Day / Year | 2015 | 2016 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
 | ---------- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
@@ -44,3 +35,20 @@ Build and run command for C (while being in the folder of the year and day) with
 | 23         |      |      |      |      |      |      | ХХХ  | ХХХ  |
 | 24         |      |      |      |      |      |      | ХХХ  | ХХХ  |
 | 25         |      |      |      |      |      |      | ХХХ  | ХХХ  |
+
+## Languages
+
+### C
+Build and run command for C (while being in the folder of the year and day) with gcc:
+``gcc part?.c ../../common/file_utils.c -o ../../solution.out && ../../solution.out input.txt``
+
+### Haskell
+``ghc partX.hs -o solution.out && ./solution.out input.txt``
+
+## CAU Submission Board
+
+[Submission Board GitHub Repository](https://github.com/melfkammholz/aoc-submissions)
+
+My submissions:
+[Current](https://aoc.inf-cau.de/?day=0&part=0&userName=SturmEnte)
+[2025](https://aoc.inf-cau.de/2025/?day=0&part=0&userName=SturmEnte)
