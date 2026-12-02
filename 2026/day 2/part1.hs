@@ -17,14 +17,13 @@ mapCharsToInts :: [Char] -> [Int]
 mapCharsToInts chars = [mapChar c | c <- chars]
     where
     mapChar :: Char -> Int
-    mapChar char
-        | char == 'r' = 0
-        | char == 'o' = 1
-        | char == 'y' = 2
-        | char == 'g' = 3
-        | char == 'b' = 4
-        | char == 'v' = 5
-        | otherwise = -1
+    mapChar 'r' = 0
+    mapChar 'o' = 1
+    mapChar 'y' = 2
+    mapChar 'g' = 3
+    mapChar 'b' = 4
+    mapChar 'v' = 5
+    mapChar _   = -1
 
 calculateTotalDistance :: [Int] -> Int -> Int
 calculateTotalDistance [] _ = 0
