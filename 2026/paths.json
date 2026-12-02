@@ -3,5 +3,10 @@
         "lang": "clike",
         "langName": "C",
         "extension": "c"
+    },
+    {
+        "lang": "haskell",
+        "langName": "Haskell",
+        "extension": "hs"
     }
 ]
