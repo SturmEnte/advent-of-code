@@ -32,10 +32,7 @@ calculateTotalDistance [] _ = 0
 calculateTotalDistance program position = calcDistance (head program) position + calculateTotalDistance (tail program) (head program)
     where
     calcDistance :: Int -> Int -> Int
-    calcDistance dest pos
-        | dest == pos = 6 -- Wrap around
-        | dest > pos = dest - pos -- Difference
-        | dest < pos = (6 - pos) + dest -- Difference from pos to 0 + Difference from 0 to Destination
+    calcDistance dest pos = (dest - pos - 1) `mod` 6 + 1
 
 main :: IO ()
 main = do
