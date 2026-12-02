@@ -14,23 +14,10 @@ readFirstLineChars file = do
   contents <- readFile file
   pure (takeWhile (`notElem` "\r\n") contents)
 
--- Return occurrences of the input Char in the input Char list
-countOf :: Char -> [Char] -> Int
-countOf _ [] = 0
-countOf c (x:xs)
-    | c == x = 1 + countOf c xs
-    | otherwise = countOf c xs
-
 -- Create a list of occurrences for each color from a program
+-- Each color char has one index in the given order
 countColors :: [Char] -> [Int]
-countColors chars =
-    [ countOf 'r' chars
-    , countOf 'o' chars
-    , countOf 'y' chars
-    , countOf 'g' chars
-    , countOf 'b' chars
-    , countOf 'v' chars
-    ]
+countColors program = [length (filter (== c) program) | c <- ['r', 'o', 'y', 'g', 'b', 'v']]
 
 -- Decrease the value at the index by 1
 -- Returns the list unchanged if the index can't be found 
