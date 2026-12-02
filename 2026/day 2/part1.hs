@@ -28,7 +28,7 @@ mapCharsToInts chars = [mapChar c | c <- chars]
 
 calculateTotalDistance :: [Int] -> Int -> Int
 calculateTotalDistance [] _ = 0
-calculateTotalDistance program position = calcDistance (head program) position + calculateTotalDistance (tail program) (head program)
+calculateTotalDistance (destination : rest) position = calcDistance destination position + calculateTotalDistance rest destination
     where
     calcDistance :: Int -> Int -> Int
     calcDistance dest pos = (dest - pos - 1) `mod` 6 + 1
