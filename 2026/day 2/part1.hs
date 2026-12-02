@@ -2,8 +2,8 @@
 -- 1. Program (erste Zeile vom Input) als Char List einlesen
 -- 2. Chars auf Zahlen von 0 bis 5 mapen (0:r, 1:o, 2:y, 3:g, 4:b, 5:v)
 -- 3. Berechnen von der insgesamt Distanz durch Addition von allen Teildistanzen
--- 4. Mit der ersten Zahl anfangen bei Position 0, dann Rekursiv aufrufen mit Rest des Programs und der ersten Zahl aus neuer Position; Das für die gesamte Liste
--- 4. Distanz ausgeben
+-- 4. Mit dem aktuellen Ziel anfangen bei Position 0, dann Rekursiv aufrufen mit Rest des Programs und dem aktuellen Ziel aus neuer Position; Das für die gesamte Liste
+-- 5. Distanz ausgeben
 
 import System.Environment (getArgs)
 

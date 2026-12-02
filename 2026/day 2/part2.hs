@@ -5,6 +5,7 @@
 -- 4. Für jede Teildistanz:
 --      1. Nächst beste Position aus verbleibenden Farben und aktueller Position ermitteln
 --      2. Mit dieser Position Distanz berechnen und calculateMaxDistance rekursiv aufrufen mit der besten Position als neuer Position und mit verbleibenden Farben um 1 verringert für die entsprechende Farbe/Position
+-- 5. Distanz ausgeben
 
 import System.Environment (getArgs)
 
