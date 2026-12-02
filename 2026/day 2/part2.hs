@@ -14,12 +14,14 @@ readFirstLineChars file = do
   contents <- readFile file
   pure (takeWhile (`notElem` "\r\n") contents)
 
+-- Return occurances of the input Char in the input Char list
 countOf :: Char -> [Char] -> Int
 countOf _ [] = 0
 countOf c (x:xs)
-    | c == x    = 1 + countOf c xs
+    | c == x = 1 + countOf c xs
     | otherwise = countOf c xs
 
+-- Create a list of occurrences for each color from a program
 countColors :: [Char] -> [Int]
 countColors chars =
     [ countOf 'r' chars
@@ -30,6 +32,8 @@ countColors chars =
     , countOf 'v' chars
     ]
 
+-- Decrease the value at the index by 1
+-- Returns the list unchanged if the index can't be found 
 decreaseN :: [Int] -> Int -> [Int]
 decreaseN list index = decreaseHelper list index 0
   where
@@ -39,23 +43,24 @@ decreaseN list index = decreaseHelper list index 0
                                       then (x - 1) : xs
                                       else x : decreaseHelper xs index (n + 1)
 
+-- Only works if the input list has a length of exactly 6!
 calculateMaxDistance :: [Int] -> Int -> Int
 calculateMaxDistance [0, 0, 0, 0, 0, 0] _ = 0
-calculateMaxDistance availableColors position = calcDistance (bestColor availableColors position 0) position + calculateMaxDistance (decreaseN availableColors (bestColor availableColors position 0)) (bestColor availableColors position 0)
+calculateMaxDistance availableColors position = calcDistance best position + calculateMaxDistance (decreaseN availableColors best) best
     where
     calcDistance :: Int -> Int -> Int
     calcDistance dest pos
         | dest == pos = 6 -- Wrap around
         | dest > pos = dest - pos -- Difference
         | dest < pos = (6 - pos) + dest -- Difference from pos to 0 + Difference from 0 to Destination
-    -- Find the color with the highest distance
+    -- Find the color with the highest distance, starting with an offset to the left of 0
+    best = bestColor availableColors position 0
     bestColor :: [Int] -> Int -> Int -> Int
-    bestColor availableColors pos n =
-      if availableColors !! (pos - n) > 0
-        then pos - n
-        else if (pos - n) == 0
-          then bestColor availableColors pos (pos - 5)
-          else bestColor availableColors pos (n + 1)
+    bestColor availableColors pos offset
+      | availableColors !! (pos - offset) > 0 = pos - offset -- If the availableColor of index after subtracting the current offset is >0, then return the current index 
+      -- If not, continue searching by increasing the offset
+      | (pos - offset) == 0 = bestColor availableColors pos (pos - 5) -- If increasing the offset would mean that the new index is negative, wrap around 
+      | otherwise = bestColor availableColors pos (offset + 1) -- Increase offset by 1 otherwise
 
 main :: IO ()
 main = do
