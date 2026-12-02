@@ -14,8 +14,7 @@ readFirstLineChars file = do
   pure (takeWhile (`notElem` "\r\n") contents)
 
 mapCharsToInts :: [Char] -> [Int]
-mapCharsToInts [] = []
-mapCharsToInts chars = mapChar (head chars) : mapCharsToInts (tail chars)
+mapCharsToInts chars = [mapChar c | c <- chars]
     where
     mapChar :: Char -> Int
     mapChar char
