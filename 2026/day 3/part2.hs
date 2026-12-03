@@ -40,7 +40,7 @@ calculateSquares map = calcSquares trees 1 0
     calcSquares ((y, x) : restTrees) size rotation
         | x > maxX - 1 || y > maxY - size = calcSquares restTrees 1 0 -- All sensible size and rotation combinations have been checked for this tree
         | snd bl < 0 || rotation == size = calcSquares sameTreeList (size + 1) 0 -- All sensible rotations for the current size for this tree tested: next size | stop rotating if: bottom left gets negative (also prevents bottom right from getting negative) or if all rotations for that size were tested
-        | snd tr > maxX = calcSquares sameTreeList size (min (size) (x + size - maxX)) -- Skip to the first rotation for which the top right is not >maxX, otherwise set rotation to size if there isnt a valid rotation  
+        | snd tr > maxX = calcSquares sameTreeList size (x + size - maxX) -- Skip to the first rotation for which the top right is not >maxX  
         | otherwise = isTree + calcSquares sameTreeList size (rotation + 1)
         where 
         sameTreeList = ((y, x) : restTrees)
