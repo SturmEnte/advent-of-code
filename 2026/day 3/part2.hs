@@ -47,12 +47,11 @@ calculateSquares map = calcSquares trees 1 0
         sameTreeList = ((y, x) : restTrees)
         -- Coordinates
         -- The top left (current tree) is fixed, the others wander based on the rotation
-        tl = (y,x)
         tr = (y+rotation, x+size-rotation)
         bl = (y+size-rotation, x-rotation)
         br = (y+size, x+size-2*rotation)
         -- Check if selected trees make a square
-        isTree = if Set.member tl treesSet && Set.member tr treesSet && Set.member br treesSet && Set.member bl treesSet then 1 else 0
+        isTree = if Set.member tr treesSet && Set.member br treesSet && Set.member bl treesSet then 1 else 0
 
 main :: IO ()
 main = do
