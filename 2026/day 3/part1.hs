@@ -21,15 +21,15 @@ calculateSquares map = allSquares trees 1
     where
     trees = treesList map
 
-    treesSet = (Set.fromList trees)
-    maxCoord = (maximum (concatMap (\(y, x) -> [y, x]) trees))
+    treesSet = Set.fromList trees
+    maxCoord = maximum (concatMap (\(y, x) -> [y, x]) trees)
 
     allSquares :: [(Int, Int)] -> Int -> Int
     allSquares [] _ = 0
     allSquares ((y, x) : restTrees) size
         | x + size >= maxCoord = isTree + allSquares restTrees 1 -- If a size increase would cause or has caused that the offset coordinates are larger then the largest x or y coordinate, then the current tree is done and the next shoudl be checked
         | otherwise = isTree + allSquares ((y, x) : restTrees) (size + 1)
-        where isTree = if (Set.member (y, x + size) treesSet) && Set.member (y + size, x) treesSet && Set.member (y + size, x + size) treesSet then 1 else 0
+        where isTree = if Set.member (y, x + size) treesSet && Set.member (y + size, x) treesSet && Set.member (y + size, x + size) treesSet then 1 else 0
 
 readMap :: FilePath -> IO [[Char]]
 readMap path = withFile path ReadMode $ \handle -> do
