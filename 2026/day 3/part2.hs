@@ -11,8 +11,6 @@ import qualified Data.Set as Set
 import System.Environment (getArgs)
 import System.IO (IOMode (ReadMode), hGetContents, hSetEncoding, openFile, utf8)
 
-import Debug.Trace (trace)
-
 readMap :: FilePath -> IO [[Char]]
 readMap path = do
   handle <- openFile path ReadMode
@@ -34,14 +32,15 @@ calculateSquares map = calcSquares trees 1 0
     trees = treesList map
 
     treesSet = (Set.fromList trees)
-    maxX = maximum [x | (_, x) <- trees] - 1 -- -1 because it should be only be checked against x+1 and that way we can check it against x
+    maxX = maximum [x | (_, x) <- trees]
     maxY = maximum [y | (y, _) <- trees]
 
     calcSquares :: [(Int, Int)] -> Int -> Int -> Int
     calcSquares [] _ _ = 0
     calcSquares ((y, x) : restTrees) size rotation
-        | x > maxX || y > maxY - size = calcSquares restTrees 1 0 -- If x+1 or y+size is greater then the biggest coord current tree is done because the smallest rotation x is always x+1 and the smallest y y+size
-        | rotation == size || x - rotation < 0 = calcSquares sameTreeList (size + 1) 0 -- All sensible rotations for the current size for this tree tested: next size 
+        | x > maxX - 1 || y > maxY - size = calcSquares restTrees 1 0 -- All sensible size and rotation combinations have been checked for this tree
+        | snd bl < 0 || rotation == size = calcSquares sameTreeList (size + 1) 0 -- All sensible rotations for the current size for this tree tested: next size | stop rotating if: bottom left gets negative (also prevents bottom right from getting negative) or if all rotations for that size were tested
+        | snd tr > maxX = calcSquares sameTreeList size (min (size) (x + size - maxX)) -- Skip to the first rotation for which the top right is not >maxX, otherwise set rotation to size if there isnt a valid rotation  
         | otherwise = isTree + calcSquares sameTreeList size (rotation + 1)
         where 
         sameTreeList = ((y, x) : restTrees)
