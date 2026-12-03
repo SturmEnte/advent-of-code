@@ -3,7 +3,7 @@
 -- 2. Map in [(y,x)] Liste von Bäumen umwandeln
 -- 3. Liste von Bäumen in Set umwandeln, um mit O(log n) zu überprüfen ob ein Baum existiert an einer bestimmten Coordinate
 -- 4. Größte X oder Y Koordiante ermittelns
--- 4. Für jeden Baum aus der Bäume Liste für jede Size überprüfen ob ein Quadrat existiert bis Size eine größere Koordinate als die Größte erzeugt
+-- 4. Für jeden Baum aus der Bäume Liste für jede Size für jede Rotation überprüfen ob ein Quadrat existiert bis x+1>größte Koordinate oder y+size>größte Koordinate
 --    Immer wenn ein Quadrat existiert + 1 rechnen
 
 import Data.List (foldl')
@@ -39,8 +39,8 @@ calculateSquares map = calcSquares trees 1 0
     calcSquares :: [(Int, Int)] -> Int -> Int -> Int
     calcSquares [] _ _ = 0
     calcSquares ((y, x) : restTrees) size rotation
-        | size >= maxCoord = calcSquares restTrees 1 0 -- If x+1 is greater then the biggest coord current tree is done because the smallest rotation x is always x+1 
-        | rotation == size - 1 = isTree + calcSquares sameTreeList (size + 1) 0 -- All rotations for the current size for this tree tested: next size 
+        | x + 1 > maxCoord || y + size > maxCoord = calcSquares restTrees 1 0 -- If x+1 or y+size is greater then the biggest coord current tree is done because the smallest rotation x is always x+1 and the smallest y y+size
+        | rotation == size = calcSquares sameTreeList (size + 1) 0 -- All rotations for the current size for this tree tested: next size 
         | otherwise = isTree + calcSquares sameTreeList size (rotation + 1)
         where 
         sameTreeList = ((y, x) : restTrees)
@@ -51,7 +51,7 @@ calculateSquares map = calcSquares trees 1 0
         bl = (y+size-rotation, x-rotation)
         br = (y+size, x+size-2*rotation)
         -- Check if selected trees make a square
-        isTree = if Set.member tl treesSet && Set.member tr treesSet && Set.member br treesSet && Set.member bl treesSet then trace ("Square found: " ++ show tl ++ show tr ++ show bl ++ show br ++ show size ++ show rotation) 1 else 0
+        isTree = if Set.member tl treesSet && Set.member tr treesSet && Set.member br treesSet && Set.member bl treesSet then 1 else 0
 
 main :: IO ()
 main = do
