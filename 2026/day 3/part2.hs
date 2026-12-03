@@ -2,8 +2,8 @@
 -- 1. Datei als 2D Char Liste "Map" einlesen
 -- 2. Map in [(y,x)] Liste von Bäumen umwandeln
 -- 3. Liste von Bäumen in Set umwandeln, um mit O(log n) zu überprüfen ob ein Baum existiert an einer bestimmten Coordinate
--- 4. Größte X oder Y Koordiante ermittelns
--- 4. Für jeden Baum aus der Bäume Liste für jede Size für jede Rotation überprüfen ob ein Quadrat existiert bis es sinnvolle rotations-größen Kombination mehr gibt
+-- 4. Größte X oder Y Koordiante ermitteln
+-- 5. Für jeden Baum aus der Bäume Liste für jede Size für jede Rotation überprüfen ob ein Quadrat existiert bis es sinnvolle rotations-größen Kombination mehr gibt
 --    Immer wenn ein Quadrat existiert + 1 rechnen
 
 import Data.List (foldl')
