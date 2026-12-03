@@ -9,16 +9,12 @@
 import Data.List (foldl')
 import qualified Data.Set as Set
 import System.Environment (getArgs)
-import System.IO (IOMode (ReadMode), hGetContents, hSetEncoding, openFile, utf8)
+import System.IO (IOMode (ReadMode), hGetContents', hSetEncoding, utf8, withFile)
 
 readMap :: FilePath -> IO [[Char]]
-readMap path = do
-  handle <- openFile path ReadMode
+readMap path = withFile path ReadMode $ \handle -> do
   hSetEncoding handle utf8
-  content <- hGetContents handle
-  let rows = lines content
-      charCount = foldl' (\acc c -> c `seq` acc + 1) 0 (concat rows)
-  charCount `seq` pure rows
+  lines <$> hGetContents' handle
 
 -- Convert the map to a [(y,x)] array
 treesList :: [[Char]] -> [(Int, Int)]
