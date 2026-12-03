@@ -6,15 +6,9 @@
 -- 4. Für jeden Baum aus der Bäume Liste für jede Size überprüfen ob ein Quadrat existiert bis Size eine größere Koordinate als die Größte erzeugt
 --    Immer wenn ein Quadrat existiert + 1 rechnen
 
-import Data.List (foldl')
 import qualified Data.Set as Set
 import System.Environment (getArgs)
 import System.IO (IOMode (ReadMode), hGetContents', hSetEncoding, utf8, withFile)
-
-readMap :: FilePath -> IO [[Char]]
-readMap path = withFile path ReadMode $ \handle -> do
-  hSetEncoding handle utf8
-  lines <$> hGetContents' handle
 
 -- Convert the map to a [(y,x)] array
 treesList :: [[Char]] -> [(Int, Int)]
@@ -36,6 +30,11 @@ calculateSquares map = allSquares trees 1
         | x + size >= maxCoord = isTree + allSquares restTrees 1 -- If a size increase would cause or has caused that the offset coordinates are larger then the largest x or y coordinate, then the current tree is done and the next shoudl be checked
         | otherwise = isTree + allSquares ((y, x) : restTrees) (size + 1)
         where isTree = if (Set.member (y, x + size) treesSet) && Set.member (y + size, x) treesSet && Set.member (y + size, x + size) treesSet then 1 else 0
+
+readMap :: FilePath -> IO [[Char]]
+readMap path = withFile path ReadMode $ \handle -> do
+  hSetEncoding handle utf8
+  lines <$> hGetContents' handle
 
 main :: IO ()
 main = do

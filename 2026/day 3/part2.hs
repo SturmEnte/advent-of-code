@@ -10,11 +10,6 @@ import qualified Data.Set as Set
 import System.Environment (getArgs)
 import System.IO (IOMode (ReadMode), hGetContents', hSetEncoding, utf8, withFile)
 
-readMap :: FilePath -> IO [[Char]]
-readMap path = withFile path ReadMode $ \handle -> do
-  hSetEncoding handle utf8
-  lines <$> hGetContents' handle
-
 -- Convert the map to a [(y,x)] array
 treesList :: [[Char]] -> [(Int, Int)]
 treesList map = [(y,x) | (y, row) <- zip [0..] map
@@ -46,6 +41,11 @@ calculateSquares map = calcSquares trees 1 0
         br = (y+size, x+size-2*rotation)
         -- Check if selected trees make a square
         isTree = if Set.member tr treesSet && Set.member br treesSet && Set.member bl treesSet then 1 else 0
+
+readMap :: FilePath -> IO [[Char]]
+readMap path = withFile path ReadMode $ \handle -> do
+  hSetEncoding handle utf8
+  lines <$> hGetContents' handle
 
 main :: IO ()
 main = do
