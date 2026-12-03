@@ -40,7 +40,7 @@ calculateSquares map = calcSquares trees 1 0
     calcSquares [] _ _ = 0
     calcSquares ((y, x) : restTrees) size rotation
         | x + 1 > maxCoord || y + size > maxCoord = calcSquares restTrees 1 0 -- If x+1 or y+size is greater then the biggest coord current tree is done because the smallest rotation x is always x+1 and the smallest y y+size
-        | rotation == size = calcSquares sameTreeList (size + 1) 0 -- All rotations for the current size for this tree tested: next size 
+        | rotation == size || x - rotation < 0 = calcSquares sameTreeList (size + 1) 0 -- All sensible rotations for the current size for this tree tested: next size 
         | otherwise = isTree + calcSquares sameTreeList size (rotation + 1)
         where 
         sameTreeList = ((y, x) : restTrees)
