@@ -8,5 +8,10 @@
         "lang": "haskell",
         "langName": "Haskell",
         "extension": "hs"
+    },
+    {
+        "lang": "haskell",
+        "langName": "Haskell",
+        "extension": "hs"
     }
 ]
