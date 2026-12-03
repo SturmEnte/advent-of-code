@@ -1,12 +1,12 @@
 -- Ablauf
 -- 1. Datei als 2D Char Liste "Map" einlesen
 -- 2. Map in [(y,x)] Liste von Bäumen umwandeln
--- 3. Liste von Bäumen in Set umwandeln, um mit O(log n) zu überprüfen ob ein Baum existiert an einer bestimmten Coordinate
+-- 3. Liste von Bäumen in UArray umwandeln, um mit O(n) zu überprüfen ob ein Baum existiert an einer bestimmten Coordinate
 -- 4. Größte X oder Y Koordiante ermitteln
 -- 5. Für jeden Baum aus der Bäume Liste für jede Size für jede Rotation überprüfen ob ein Quadrat existiert bis es sinnvolle rotations-größen Kombination mehr gibt
 --    Immer wenn ein Quadrat existiert + 1 rechnen
 
-import qualified Data.Set as Set
+import Data.Array.Unboxed (UArray, listArray, (!))
 import System.Environment (getArgs)
 import System.IO (IOMode (ReadMode), hGetContents', hSetEncoding, utf8, withFile)
 
@@ -17,14 +17,18 @@ treesList map = [(y,x) | (y, row) <- zip [0..] map
                         , c == '#']
 
 calculateSquares :: [[Char]] -> Int
-calculateSquares map = calcSquares trees 1 0 
+calculateSquares treeMap = calcSquares trees 1 0 
     where
-    trees = treesList map
+    trees = treesList treeMap
 
-    treesSet = (Set.fromList trees)
     maxX = maximum [x | (_, x) <- trees]
     maxY = maximum [y | (y, _) <- trees]
 
+    h = length treeMap
+    w = length (head treeMap)
+    arr :: UArray (Int, Int) Bool
+    arr = listArray ((0,0), (h-1, w-1)) (map (== '#') (concat treeMap))
+  
     calcSquares :: [(Int, Int)] -> Int -> Int -> Int
     calcSquares [] _ _ = 0
     calcSquares ((y, x) : restTrees) size rotation
@@ -33,14 +37,14 @@ calculateSquares map = calcSquares trees 1 0
         | snd tr > maxX = calcSquares sameTreeList size (x + size - maxX) -- Skip to the first rotation for which the top right is not >maxX  
         | otherwise = isTree + calcSquares sameTreeList size (rotation + 1)
         where 
-        sameTreeList = ((y, x) : restTrees)
+        sameTreeList = (y, x) : restTrees
         -- Coordinates
         -- The top left (current tree) is fixed, the others wander based on the rotation
         tr = (y+rotation, x+size-rotation)
         bl = (y+size-rotation, x-rotation)
         br = (y+size, x+size-2*rotation)
         -- Check if selected trees make a square
-        isTree = if Set.member tr treesSet && Set.member br treesSet && Set.member bl treesSet then 1 else 0
+        isTree = if arr ! tr && arr ! br && arr ! bl then 1 else 0
 
 readMap :: FilePath -> IO [[Char]]
 readMap path = withFile path ReadMode $ \handle -> do
