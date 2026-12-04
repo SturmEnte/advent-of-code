@@ -1,4 +1,13 @@
 -- Ablauf
+-- 1. Datei als 2D Liste von Chars einlesen
+-- 2. Ergebnisse zusammen addieren von: Für jede Liste:
+--  2.1. Chars int Colors umwandeln
+--  2.3. Ermitteln wie viel Farben enthalten sind (ohne ?)
+--      2.3.1. Wenn <= 1 dann Ergebnis 1
+--      2.3.2. Sonst für jede Länge von Anzahl an Farben bis Wahr und dann Ergebnis Länge für die Wahr ist:
+--          2.3.2.1. Liste von Color aufteilen in Listen von Länge n (auffüllen mit Wildcard / ?)
+--          2.3.2.2. Wenn sich alle Teillisten zu einer Liste kombinieren lassen ohne überschreibungen: Aktuelle Länge Wahr
+--                   Sonst nächste Länge testen
 
 import qualified Data.Set as Set
 import System.Environment (getArgs)
