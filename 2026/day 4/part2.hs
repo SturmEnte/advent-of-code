@@ -99,5 +99,5 @@ main = do
     (file : _) -> do
       lines <- readInputFile file
       -- Run srp for all lines combined without \n and print result
-      print (srp (map charToColor (concatMap (filter (/= '\n')) lines)))
+      print (srp (map charToColor (concat lines)))
     [] -> putStrLn "Usage: program <filename>"
