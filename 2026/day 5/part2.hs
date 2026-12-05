@@ -2,21 +2,17 @@ import System.Environment (getArgs)
 import System.IO (IOMode (ReadMode), hGetContents', hSetEncoding, utf8, withFile)
 
 import Text.Regex.TDFA
-import Data.List (sort, nub)
 import Control.Monad (replicateM)
 import Numeric (showOct)
 import Data.Char (isDigit)
 import qualified Data.Set as Set
 
-import Debug.Trace (trace)
-
 -- Ablauf
--- Ich fang bei einer Zahl an wie bei 9.
--- Dann führe ich darauf alle Ops aus
--- Wenn das Ergebnis einer dieser Operationen noch nicht gefunden wurde und nicht länger als 4 zeichen ist (kleiner als 10000), kommt es in die Zahlenliste und auf dem Ergebnis wird wieder alles ausgeführt. Ansonsten passiert nichts mehr damit.
---
--- Das mache ich dann für alle Zahlen kombinationen die kleiner als 4 zeichen / 10000 sind, also im Beispiel 0, 9, 99, 999, 9999
--- Die Länge der Zahlenliste ist das Ergebnis
+-- 1. Bei 0 anfangen
+-- 2. Dann führe ich auf der Zahl alle Operationen aus
+-- 3. Für jedes Ergebnis einer Operation, welches noch nicht in den bekannten Zahl ist und nicht länger als 4 zeichen ist (kleiner als 10000):
+--    Packe das Ergebnis in die Liste der bekannten Zahlen und gehe mit dem Ergebnis zu 2
+-- 4. Am Ende alle Zahlen in der Liste summieren
 
 data Operation
   = Num Char
@@ -28,7 +24,7 @@ data Operation
   deriving (Eq, Ord, Show)
 
 apply :: Operation -> Int -> Int
-apply (Num n)    x = read (show x ++ [n])
+apply (Num n)    x = if x == 0 then read [n] else read (show x ++ [n])
 apply (Mul n)    x = x * n
 apply (Div n)    x = x `div` n
 apply (Rplc a b) x = read (map (\c -> if c == a then b else c) (show x))
@@ -50,37 +46,24 @@ permutationsOfLength :: [Char] -> Int -> [Int]
 permutationsOfLength c l = map read (replicateM l c)
 
 solve :: String -> Int
-solve input = trace (show result) result
+solve input = sum (tryOps Set.empty operations 0)
   where
-  result = tryNums possibleStartingNumbers Set.empty
-
   tokens :: [String]
   tokens = [g | [_, g] <- input =~ "\\[([^]]+)\\]" :: [[String]]]
 
-  numbers :: [Char]
-  numbers = [c | [_, [c]] <- input =~ "\\[([0-9])\\]" :: [[String]]]
-
-  possibleStartingNumbers :: [Int]
-  possibleStartingNumbers = nub (permutationsOfLength numbers 1 ++ permutationsOfLength numbers 2 ++ permutationsOfLength numbers 3 ++ permutationsOfLength numbers 4)
-
   operations :: [Operation]
   operations = [op | t <- tokens, Just op <- [parseOp t]]
-
-  tryNums :: [Int] -> Set.Set Int -> Int
-  tryNums [] known = sum known
-  tryNums (x:xs) known = tryNums xs newKnown
-    where newKnown = Set.insert x (tryOps known operations x)
 
   tryOps :: Set.Set Int -> [Operation] -> Int -> Set.Set Int
   tryOps known [] _ = known
   tryOps known (op:ops) n = 
     let val = apply op n
     in if Set.member val known || val >= 10000
-        then tryOps known ops n
+        then tryOps known ops n                      -- val wurde schon berechnet, weitere Operationen testen
         else
           let known1 = Set.insert val known          -- val aufnehmen
-              known2 = tryOps known1 operations val  -- ab val weitermachen
-          in tryOps known2 ops n                     -- restliche ops mit dem neuen Set
+              known2 = tryOps known1 operations val  -- für val alle Operationen testen
+          in tryOps known2 ops n                     -- restliche ops mit dem neuen Set aus val
 
 -- Each line is turned into a char array
 readInputFile :: FilePath -> IO [[Char]]
