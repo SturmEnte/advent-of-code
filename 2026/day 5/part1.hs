@@ -2,15 +2,16 @@ import System.Environment (getArgs)
 import System.IO (IOMode (ReadMode), hGetContents', hSetEncoding, utf8, withFile)
 
 import Text.Regex.TDFA
-import Data.List (sort, nub)
-import Control.Monad (replicateM)
 import Numeric (showOct)
 import Data.Char (isDigit)
-
-import Debug.Trace (trace)
+import qualified Data.Set as Set
 
 -- Ablauf
-
+-- 1. Bei 0 anfangen mit tiefe 0
+-- 2. Dann führe ich auf der Zahl alle Operationen aus
+-- 3. Für jedes Ergebnis einer Operation:
+--    Packe das Ergebnis in die Liste der bekannten Zahlen und gehe mit dem Ergebnis zu 2 mit der aktuellen Tiefe + 1 wenn die Tiefe noch nicht 2 ist
+-- 4. Am Ende alle Zahlen in der Liste summieren
 
 data Operation
   = Num Char
@@ -22,7 +23,7 @@ data Operation
   deriving (Eq, Ord, Show)
 
 apply :: Operation -> Int -> Int
-apply (Num n)    x = read (show x ++ [n])
+apply (Num n)    x = if x == 0 then read [n] else read (show x ++ [n])
 apply (Mul n)    x = x * n
 apply (Div n)    x = x `div` n
 apply (Rplc a b) x = read (map (\c -> if c == a then b else c) (show x))
@@ -40,53 +41,24 @@ parseOp tok = case tok of
           [[_, [a], [b]]] -> Just (Rplc a b)
           _               -> Nothing
 
-permutationsOfLength :: [Char] -> Int -> [String]
-permutationsOfLength c l = (\k -> replicateM k c) l
-
-permutationsOfLengthForOps :: [Operation] -> Int -> [[Operation]]
-permutationsOfLengthForOps c l = (\k -> replicateM k c) l
-
 solve :: String -> Int
-solve input = trace (show result) (sum result)
-    where
-    result = sort (nub (combinations 0 []))
+solve input = sum (tryOps (Set.singleton 0) operations 0 0)
+  where
+  tokens :: [String]
+  tokens = [g | [_, g] <- input =~ "\\[([^]]+)\\]" :: [[String]]]
 
-    tokens :: [String]
-    tokens = [g | [_, g] <- input =~ "\\[([^]]+)\\]" :: [[String]]]
+  operations :: [Operation]
+  operations = [op | t <- tokens, Just op <- [parseOp t]]
 
-    numbers :: [Char]
-    numbers = [c | [_, [c]] <- input =~ "\\[([0-9])\\]" :: [[String]]]
-
-    operations :: [Operation]
-    operations = [op | t <- tokens, Just op <- [parseOp t]]
-
-    opPerms1 :: [[Operation]]
-    opPerms1 = permutationsOfLengthForOps operations 1
-
-    opPerms2 :: [[Operation]]
-    opPerms2 = permutationsOfLengthForOps operations 2
-
-    opPerms3 :: [[Operation]]
-    opPerms3 = permutationsOfLengthForOps operations 3
-
-    combinations :: Int -> [String] -> [Int]
-    combinations 0 _ = 0 : (combinationsForNum 0 opPerms1 ++ combinationsForNum 0 opPerms2 ++ combinationsForNum 0 opPerms3 ++ combinations 1 (permutationsOfLength numbers 1))
-    combinations 3 [] = []
-    combinations len [] = combinations (len+1) (permutationsOfLength numbers (len+1))
-    combinations 1 (x:xs) = num : (combinationsForNum num opPerms1 ++ combinationsForNum num opPerms2 ++ combinations 1 xs)
-        where num = read x :: Int
-    combinations 2 (x:xs) = num : (combinationsForNum num opPerms1 ++ combinations 2 xs)
-        where num = read x :: Int
-    combinations 3 (x:xs) = num : combinations 3 xs
-        where num = read x :: Int
-
-    compute :: Int -> [Operation] -> Int
-    compute num [] = num
-    compute num (op:ops) = compute (apply op num) ops
-
-    combinationsForNum :: Int -> [[Operation]] -> [Int]
-    combinationsForNum _ [] = [] 
-    combinationsForNum num (ops:xs) = compute num ops : combinationsForNum num xs
+  tryOps :: Set.Set Int -> [Operation] -> Int -> Int -> Set.Set Int
+  tryOps known [] _ _ = known
+  tryOps known _ _ 3 = known
+  tryOps known (op:ops) n depth = 
+    let val = apply op n
+        known1 = Set.insert val known                   -- val aufnehmen
+        known2 = tryOps known1 operations val (depth+1) -- für val alle Operationen testen
+        in tryOps known2 ops n depth                    -- restliche ops mit dem neuen Set aus val
+          
 
 -- Each line is turned into a char array
 readInputFile :: FilePath -> IO [[Char]]
