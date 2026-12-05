@@ -2,7 +2,6 @@ import System.Environment (getArgs)
 import System.IO (IOMode (ReadMode), hGetContents', hSetEncoding, utf8, withFile)
 
 import Text.Regex.TDFA
-import Control.Monad (replicateM)
 import Numeric (showOct)
 import Data.Char (isDigit)
 import qualified Data.Set as Set
@@ -41,9 +40,6 @@ parseOp tok = case tok of
   _ -> case tok =~ "^([0-9])->([0-9])$" :: [[String]] of
           [[_, [a], [b]]] -> Just (Rplc a b)
           _               -> Nothing
-
-permutationsOfLength :: [Char] -> Int -> [Int]
-permutationsOfLength c l = map read (replicateM l c)
 
 solve :: String -> Int
 solve input = sum (tryOps Set.empty operations 0)
