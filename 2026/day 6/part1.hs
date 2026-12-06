@@ -7,8 +7,6 @@ import qualified Data.Set as Set
 import Data.IntMap.Strict (IntMap)
 import Data.Set (Set)
 
-import Debug.Trace (trace)
-
 -- Ablauf
 -- 1. Input in Hashmap von Int Sets umwandeln. Die Keys sind die IDs und jede ID hat jeden Nachbarn hinterlegt (wenn 3 und 4 verbunden sind, ist im Set von 3 die 4 und im Set von der 4 die 3)
 -- 2. In der Hashmap jedes Element durchgehen, bis eins mit 2 genau Nachbarn gefunden wurde (muss eine Ecke sein). Das wird Koordinate 0,0
@@ -27,10 +25,7 @@ lookupSet key = IM.findWithDefault Set.empty key
 
 -- All (key, element) pairs in ascending key then ascending element order
 toKeyValueLists :: IntSetMap -> [(Int, [Int])]
-toKeyValueLists im =
-  [ (k, Set.toAscList s)
-  | (k, s) <- IM.toAscList im
-  ]
+toKeyValueLists im = [ (k, Set.toAscList s) | (k, s) <- IM.toAscList im]
 
 extractInts :: String -> [Int]
 extractInts input =
@@ -47,6 +42,7 @@ parseInput (x:xs) setMap = parseInput xs (insertInts (head currentInts) (tail cu
     insertInts _ [] setMap = setMap
     insertInts id (x:xs) setMap = insertInts id xs (insertValue x id (insertValue id x setMap))
 
+-- Returns a corner of the given map
 searchCorner :: IntSetMap -> Int
 searchCorner setMap = search (toKeyValueLists setMap)
     where
@@ -54,6 +50,7 @@ searchCorner setMap = search (toKeyValueLists setMap)
     search [] = -1
     search (x:xs) = if length (snd x) == 2 then fst x else search xs
 
+-- Returns a set containing all edge elements of the map
 walkEdge :: Int -> IntSetMap -> Set.Set Int -> Set.Set Int
 walkEdge location ids visited = if next == -1 then visited else walkEdge next ids (Set.insert next visited)
     where 
@@ -66,30 +63,36 @@ walkEdge location ids visited = if next == -1 then visited else walkEdge next id
             then neighbor 
             else nextToVisit id neighbors setMap visited
 
+-- Walks the map in circles. If a layer finished, go one layer deeper with the new set
+-- Needs a set of all edge elements as lastLayerVisited and a valid first location located one layer deeper then the edge
 walkInner :: Int -> IntSetMap -> Set.Set Int -> Set.Set Int -> Int
 walkInner location ids lastLayersVisited currentLayerVisited = 
     if next == -1 -- No next for current layer found
         then if nextLayersNext == -1
-                then location
-                else walkInner nextLayersNext ids (Set.insert location currentLayerVisited) (Set.singleton nextLayersNext)
-        else walkInner next ids lastLayersVisited (Set.insert next currentLayerVisited)
+                then location -- No next element for the next layer found, the current element must be the middle
+                else walkInner nextLayersNext ids (Set.insert location currentLayerVisited) (Set.singleton nextLayersNext) -- Go one layer deeper
+        else walkInner next ids lastLayersVisited (Set.insert next currentLayerVisited) -- Walk to next element of current layer
     where 
     neighborsList = Set.toAscList (lookupSet location ids)
-    next :: Int
-    next = trace ("Next: " ++ show (nextToVisit location neighborsList lastLayersVisited currentLayerVisited)) (nextToVisit location neighborsList lastLayersVisited currentLayerVisited)
-    nextLayersNext = trace ("Next Layers Next: " ++ show (jumpToNextLayer neighborsList lastLayersVisited currentLayerVisited)) (jumpToNextLayer neighborsList lastLayersVisited currentLayerVisited )
+    next = nextToVisit location neighborsList lastLayersVisited currentLayerVisited
+    nextLayersNext = jumpToNextLayer neighborsList lastLayersVisited currentLayerVisited
 
+    -- Returns the id of the next neighbor for the current layer
+    -- Returns -1 if not valid next neighbor was found
     nextToVisit :: Int -> [Int] -> Set.Set Int -> Set.Set Int -> Int
     nextToVisit _ [] _ _ = -1
-    nextToVisit id (neighbor:neighbors) lLayerVisited cLayerVisited = 
+    nextToVisit id (neighbor:neighbors) lLayerVisited cLayerVisited =
+        -- Next neighbor must be located beside a element of the last layer and must not be part of the current or last layer 
         if Set.notMember neighbor cLayerVisited && Set.notMember neighbor lLayerVisited && hasVisitedNeighbor (Set.toAscList (lookupSet neighbor ids)) lLayerVisited
             then neighbor 
             else nextToVisit id neighbors lLayerVisited cLayerVisited
         where
+        -- Checks if id is located next to a elment of the given set
         hasVisitedNeighbor :: [Int] -> Set.Set Int -> Bool
         hasVisitedNeighbor [] _ = False
         hasVisitedNeighbor (neighbor:neighbors) visited = Set.member neighbor visited || hasVisitedNeighbor neighbors visited 
 
+-- Returns the id of the element of the next layer in the given list of ids
 jumpToNextLayer :: [Int] -> Set.Set Int -> Set.Set Int -> Int
 jumpToNextLayer [] _ _ = -1
 jumpToNextLayer (neighbor:neighbors) visited currentLayerVisited = 
@@ -98,7 +101,7 @@ jumpToNextLayer (neighbor:neighbors) visited currentLayerVisited =
         else jumpToNextLayer neighbors visited currentLayerVisited
 
 solve :: [String] -> Int
-solve input = trace ((show corner) ++ " " ++ (show nextAfterCorner)) (walkInner nextAfterCorner ids edgeSet (Set.singleton nextAfterCorner))
+solve input = walkInner nextAfterCorner ids edgeSet (Set.singleton nextAfterCorner)
     where
     ids :: IntSetMap
     ids = parseInput input IM.empty
