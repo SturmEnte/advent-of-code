@@ -9,9 +9,12 @@ import Data.Set (Set)
 
 -- Ablauf
 -- 1. Input in Hashmap von Int Sets umwandeln. Die Keys sind die IDs und jede ID hat jeden Nachbarn hinterlegt (wenn 3 und 4 verbunden sind, ist im Set von 3 die 4 und im Set von der 4 die 3)
--- 2. In der Hashmap jedes Element durchgehen, bis eins mit 2 genau Nachbarn gefunden wurde (muss eine Ecke sein). Das wird Koordinate 0,0
--- 3. Den Rand in x und y Richtung weiterlaufen. Bei den Rand Stücken müssen beide Nachbarn von denen man nicht kommt angeguckt werden, der Nachbar mit nur 3 Nachbarn ist der Rand.
--- 4. Das machen bis man eine Ecke trifft. Dann hat man die Länge der Kante, die man angeschaut hat.
+-- 2. In der Hashmap jedes Element durchgehen, bis eins mit 2 genau Nachbarn gefunden wurde (muss eine Ecke sein)
+-- 3. Den Rand ablaufen und jedes Element in ein Set packen
+-- 4. Dann ID in nächseter Ebene finden und mit dem Set aus 3. in 5. packen
+-- 5. Die Ebene mit gegebener ID ablaufen, dafür wird das Set gebraucht, damit man weiß ob ein Element in der aktuellen Ebene ist (muss ein ELement aus der Ebene als Nachbarn haben). 
+--    Jedes Element dieser Ebene wieder in ein Set packen.
+-- 6. Dann ID in nächseter Ebene finden und mit Set auf 5. wieder 5. machen. Wenn keine ID für die nächste Ebene gefunden werden kann, ist die letzte angeschaute ID die Mitte
 
 type IntSetMap = IntMap (Set Int)
 
