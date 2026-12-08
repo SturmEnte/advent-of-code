@@ -1,0 +1,14 @@
+W is +1,+1 from X
+XY is at 5,5
+X is between P and Q
+EX is between X and XX
+Q is +12,-30 from R
+AX is -3,+4 from XY
+T is -0,+0 from U
+P is at -40,101
+SHOVEL is between AX and XY
+R is between S and T
+XX is at 1,1
+V is at -25,-15
+U is at 18,-21
+S is between XY and V
