@@ -28,5 +28,10 @@
         "lang": "haskell",
         "langName": "Haskell",
         "extension": "hs"
+    },
+    {
+        "lang": "python",
+        "langName": "Python",
+        "extension": "py"
     }
 ]
