@@ -33,5 +33,10 @@
         "lang": "python",
         "langName": "Python",
         "extension": "py"
+    },
+    {
+        "lang": "python",
+        "langName": "Python",
+        "extension": "py"
     }
 ]
